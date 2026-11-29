@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ai-file-factory
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OPENROUTER_MODEL
+        value: nvidia/nemotron-3.5-super-vl
+      - key: OPENROUTER_API_KEY
+        sync: false
