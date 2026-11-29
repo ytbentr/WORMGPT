@@ -51,10 +51,10 @@ function walkFiles(dir, base=dir, out=[]) {
 }
 function runBuild(command, args, cwd, timeoutMs=180000) {
   return new Promise((resolve,reject) => {
-    const envArgs = ["-u","builder","--","env","-i","HOME=/tmp",`PATH=${process.env.PATH || "/usr/bin:/bin"}`];
+    const envArgs = ["-u","builder","--","env","-i",`HOME=${cwd}`,`PATH=${process.env.PATH || "/usr/bin:/bin"}`];
     if (process.env.JAVA_HOME) envArgs.push(`JAVA_HOME=${process.env.JAVA_HOME}`);
     envArgs.push(command,...args);
-    const child = spawn("sudo",envArgs,{cwd,stdio:["ignore","pipe","pipe"]});
+    const child = spawn("runuser",envArgs,{cwd,stdio:["ignore","pipe","pipe"]});
     let output="";
     const add = chunk => { output += chunk.toString(); if (output.length > 30000) output=output.slice(-30000); };
     child.stdout.on("data",add); child.stderr.on("data",add);
