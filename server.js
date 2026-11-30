@@ -8,6 +8,9 @@ const os = require("os");
 const { spawn, spawnSync } = require("child_process");
 
 const app = express();
+// Render terminates the public connection at its proxy; trust the single proxy hop.
+app.set("trust proxy", 1);
+
 const PORT = process.env.PORT || 10000;
 const MODEL = process.env.OPENROUTER_MODEL || "nvidia/nemotron-3.5-super-vl";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -45,7 +48,7 @@ function extractJson(raw) {
 
 function validPath(filePath) {
   if (typeof filePath !== "string" || !filePath.trim()) return false;
-  if (filePath.includes("\\") || filePath.startsWith("/") || /^[a-zA-Z]:/.test(filePath)) return false;
+  if (filePath.includes("\\\\") || filePath.startsWith("/") || /^[a-zA-Z]:/.test(filePath)) return false;
   const parts = filePath.split("/");
   if (!parts.every(part => part && part !== "." && part !== "..")) return false;
   if (parts.some(part => part.startsWith(".env"))) return false;
@@ -184,7 +187,7 @@ async function runProjectBuild(projectDir, tempRoot, target) {
     if (!fs.existsSync(root)) continue;
     for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
       if (!entry.isFile() || !entry.name.endsWith(".jar")) continue;
-      if (/(sources|javadoc|original|dev)\.jar$/i.test(entry.name)) continue;
+      if (/(sources|javadoc|original|dev)\\.jar$/i.test(entry.name)) continue;
       const full = path.join(root, entry.name);
       if (fs.statSync(full).size > 0) artifacts.push({ full, name: entry.name });
     }
@@ -254,7 +257,7 @@ app.post("/api/generate", limiter, async (req, res) => {
       "Include required source files, build files, plugin/mod metadata, and a README.",
       "Never create AI-FILE-FACTORY-INFO.txt. Never include API keys, secrets, credentials, malware, credential theft, ransomware, destructive code, or instructions for real-world harm.",
       'Paths must be relative. Do not claim a build succeeded; the build engine verifies it. If unsafe, return {"project_name":"rejected","summary":"brief refusal","files":[]}.'
-    ].join("\n");
+    ].join("\\n");
 
     const upstream = await fetch(OPENROUTER_URL, {
       method: "POST",
@@ -268,7 +271,7 @@ app.post("/api/generate", limiter, async (req, res) => {
         model: MODEL,
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: "Project request:\n" + prompt }
+          { role: "user", content: "Project request:\\n" + prompt }
         ],
         temperature: 0.2,
         max_tokens: 16000
