@@ -23,6 +23,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev
 COPY --chown=appuser:appuser . .
+RUN node --check server.js && node --check public/app.js
 
 USER appuser
 EXPOSE 10000
