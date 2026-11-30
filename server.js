@@ -5,7 +5,7 @@ const JSZip = require("jszip");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
-const { spawn } = require("child_process");
+const { spawn, spawnSync } = require("child_process");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -104,7 +104,7 @@ function runBuild(command, args, cwd, homeDir) {
     const sudoArgs = ["-u", "builder", "--", "/usr/bin/env", "-i", ...env,
       "/usr/bin/prlimit", ...limitArgs, command, ...args];
 
-    const child = spawn("sudo", sudoArgs, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn("sudo", sudoArgs, { cwd, stdio: ["ignore", "pipe", "pipe"], detached: true });
     let output = "";
     const append = chunk => {
       output += chunk.toString();
@@ -114,7 +114,7 @@ function runBuild(command, args, cwd, homeDir) {
     child.stderr.on("data", append);
 
     const timer = setTimeout(() => {
-      child.kill("SIGKILL");
+      try { process.kill(-child.pid, "SIGKILL"); } catch { child.kill("SIGKILL"); }
       reject(new Error("Build timeout"));
     }, MAX_BUILD_MS);
 
@@ -148,7 +148,7 @@ async function runProjectBuild(projectDir, tempRoot, target) {
   }
   if (isMod && system !== "Gradle") throw new Error("Minecraft mod loaders require Gradle");
 
-  fs.chmodSync(tempRoot, 0o755);
+  fs.chmodSync(tempRoot, 0o777);
   const homeDir = path.join(tempRoot, "build-home");
   fs.mkdirSync(homeDir, { recursive: true, mode: 0o777 });
   fs.chmodSync(homeDir, 0o777);
@@ -183,7 +183,7 @@ async function runProjectBuild(projectDir, tempRoot, target) {
     if (!fs.existsSync(root)) continue;
     for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
       if (!entry.isFile() || !entry.name.endsWith(".jar")) continue;
-      if (/(sources|javadoc|original)/i.test(entry.name)) continue;
+      if (/(sources|javadoc|original|dev)\\.jar$/i.test(entry.name)) continue;
       const full = path.join(root, entry.name);
       if (fs.statSync(full).size > 0) artifacts.push({ full, name: entry.name });
     }
@@ -326,7 +326,19 @@ app.post("/api/generate", limiter, async (req, res) => {
     res.status(500).json({ error: FRIENDLY_ERROR });
   } finally {
     if (tempRoot) {
-      try { fs.chmodSync(tempRoot, 0o777); fs.rmSync(tempRoot, { recursive: true, force: true }); } catch {}
+      try {
+        fs.rmSync(tempRoot, { recursive: true, force: true });
+      } catch {
+        try {
+          spawnSync("sudo", [
+            "-u", "builder", "--", "/usr/bin/env", "-i", "PATH=/usr/bin:/bin",
+            "/bin/rm", "-rf", path.join(tempRoot, "project"), path.join(tempRoot, "build-home")
+          ], { stdio: "ignore", timeout: 15000 });
+          fs.rmSync(tempRoot, { recursive: true, force: true });
+        } catch (cleanupError) {
+          console.error("Temporary build cleanup failed:", cleanupError);
+        }
+      }
     }
   }
 });
