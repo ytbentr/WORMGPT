@@ -32,7 +32,7 @@ The `/health` endpoint reports the active provider and configured model.
 
 ## Local development
 Requires Node.js 20+. The Minecraft build engine additionally requires Java 21, Gradle and Maven.
-Set `OPENROUTER_API_KEY`, then run:
+Configure the environment variables for the provider you want to use, then run:
 
 ```bash
 npm install
