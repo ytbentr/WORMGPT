@@ -35,8 +35,8 @@ app.get("/health", (_req, res) => {
 function extractJson(raw) {
   const fence = String.fromCharCode(96).repeat(3);
   const cleaned = raw.trim()
-    .replace(new RegExp("^" + fence + "(?:json)?\\\\s*", "i"), "")
-    .replace(new RegExp("\\\\s*" + fence + "$"), "");
+    .replace(new RegExp("^" + fence + "(?:json)?\\s*", "i"), "")
+    .replace(new RegExp("\\s*" + fence + "$"), "");
   const first = cleaned.indexOf("{");
   const last = cleaned.lastIndexOf("}");
   if (first < 0 || last <= first) throw new Error("Invalid model JSON");
@@ -45,7 +45,7 @@ function extractJson(raw) {
 
 function validPath(filePath) {
   if (typeof filePath !== "string" || !filePath.trim()) return false;
-  if (filePath.includes("\\\\") || filePath.startsWith("/") || /^[a-zA-Z]:/.test(filePath)) return false;
+  if (filePath.includes("\\") || filePath.startsWith("/") || /^[a-zA-Z]:/.test(filePath)) return false;
   const parts = filePath.split("/");
   if (!parts.every(part => part && part !== "." && part !== "..")) return false;
   if (parts.some(part => part.startsWith(".env"))) return false;
@@ -164,7 +164,7 @@ async function runProjectBuild(projectDir, tempRoot, target) {
       command = "/bin/sh";
       args = ["./gradlew", "--no-daemon", "--max-workers=1", "--console=plain", "build"];
     } else {
-      command = "/usr/bin/gradle";
+      command = "gradle";
       args = ["--no-daemon", "--max-workers=1", "--console=plain", "build"];
     }
   } else {
