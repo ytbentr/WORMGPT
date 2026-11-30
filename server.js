@@ -14,7 +14,7 @@ app.set("trust proxy", 1);
 const PORT = process.env.PORT || 10000;
 const AI_PROVIDER = (process.env.AI_PROVIDER || "openrouter").trim().toLowerCase();
 const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "nvidia/nemotron-3.5-super-vl";
-const FREELLMAPI_BASE_URL = (process.env.FREELLMAPI_BASE_URL || "").trim().replace(/\\/+$/, "");
+const FREELLMAPI_BASE_URL = (process.env.FREELLMAPI_BASE_URL || "").trim().replace(/\/+$/, "");
 const FREELLMAPI_MODEL = process.env.FREELLMAPI_MODEL || "gpt-oss-120b";
 const MODEL = AI_PROVIDER === "freellmapi" ? FREELLMAPI_MODEL : OPENROUTER_MODEL;
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
