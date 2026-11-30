@@ -148,6 +148,7 @@ async function runProjectBuild(projectDir, tempRoot, target) {
   }
   if (isMod && system !== "Gradle") throw new Error("Minecraft mod loaders require Gradle");
 
+  fs.chmodSync(tempRoot, 0o755);
   const homeDir = path.join(tempRoot, "build-home");
   fs.mkdirSync(homeDir, { recursive: true, mode: 0o777 });
   fs.chmodSync(homeDir, 0o777);
