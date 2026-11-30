@@ -11,8 +11,24 @@ OpenRouter + NVIDIA Nemotron powered project generator with Minecraft build supp
 - Does not create the old `AI-FILE-FACTORY-INFO.txt` file.
 - Uses the friendly error: "Dosya oluşturulurken bir hata oluştu. Geçerli bir istek olduğunu kontrol et."
 
-## Model
-Default: `nvidia/nemotron-3.5-super-vl`
+## AI providers
+
+OpenRouter remains the default provider. FreeLLMAPI can be selected without removing or replacing OpenRouter.
+
+### OpenRouter (default)
+- `AI_PROVIDER=openrouter`
+- `OPENROUTER_API_KEY` (required)
+- `OPENROUTER_MODEL` (optional; defaults to `nvidia/nemotron-3.5-super-vl`)
+
+### FreeLLMAPI
+- `AI_PROVIDER=freellmapi`
+- `FREELLMAPI_BASE_URL` (required; the service root or its `/v1` URL)
+- `FREELLMAPI_MODEL` (optional; defaults to `gpt-oss-120b`)
+- `FREELLMAPI_API_KEY` (optional; omitted when the provider does not require authentication)
+
+FreeLLMAPI must expose an OpenAI-compatible `POST /v1/chat/completions` endpoint. The app automatically appends `/v1` when it is not present. The model ID must be one actually served by that FreeLLMAPI instance.
+
+The `/health` endpoint reports the active provider and configured model.
 
 ## Local development
 Requires Node.js 20+. The Minecraft build engine additionally requires Java 21, Gradle and Maven.
@@ -25,11 +41,14 @@ npm start
 
 ## Render deployment
 Use the Docker runtime. The Dockerfile installs Node.js 22, Java 21, Gradle 8.10.2 and Maven.
-Set the secret environment variable:
-- `OPENROUTER_API_KEY`
+For OpenRouter, set `OPENROUTER_API_KEY`.
+
+For FreeLLMAPI, set `AI_PROVIDER=freellmapi` and `FREELLMAPI_BASE_URL`. Set `FREELLMAPI_API_KEY` only if that service requires it.
 
 Optional:
-- `OPENROUTER_MODEL` (defaults to the NVIDIA Nemotron model)
+- `OPENROUTER_MODEL`
+- `FREELLMAPI_MODEL`
+- `FREELLMAPI_API_KEY`
 - `APP_URL`
 
 Health endpoint: `/health`.
