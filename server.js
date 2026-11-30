@@ -12,8 +12,43 @@ const app = express();
 app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 10000;
-const MODEL = process.env.OPENROUTER_MODEL || "nvidia/nemotron-3.5-super-vl";
+const AI_PROVIDER = (process.env.AI_PROVIDER || "openrouter").trim().toLowerCase();
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "nvidia/nemotron-3.5-super-vl";
+const FREELLMAPI_BASE_URL = (process.env.FREELLMAPI_BASE_URL || "").trim().replace(/\\/+$/, "");
+const FREELLMAPI_MODEL = process.env.FREELLMAPI_MODEL || "gpt-oss-120b";
+const MODEL = AI_PROVIDER === "freellmapi" ? FREELLMAPI_MODEL : OPENROUTER_MODEL;
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+
+function getAIRequest() {
+  if (AI_PROVIDER === "freellmapi") {
+    if (!FREELLMAPI_BASE_URL) throw new Error("FREELLMAPI_BASE_URL is not configured");
+    const base = FREELLMAPI_BASE_URL.endsWith("/v1")
+      ? FREELLMAPI_BASE_URL
+      : FREELLMAPI_BASE_URL + "/v1";
+    const headers = { "Content-Type": "application/json" };
+    if (process.env.FREELLMAPI_API_KEY) {
+      headers.Authorization = "Bearer " + process.env.FREELLMAPI_API_KEY;
+    }
+    return {
+      url: base + "/chat/completions",
+      headers,
+      model: FREELLMAPI_MODEL
+    };
+  }
+  if (AI_PROVIDER !== "openrouter") throw new Error("Unsupported AI_PROVIDER: " + AI_PROVIDER);
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) throw new Error("OPENROUTER_API_KEY is not configured");
+  return {
+    url: OPENROUTER_URL,
+    headers: {
+      "Authorization": "Bearer " + apiKey,
+      "Content-Type": "application/json",
+      "HTTP-Referer": process.env.APP_URL || "https://ai-file-factory.onrender.com",
+      "X-Title": "AI File Factory"
+    },
+    model: OPENROUTER_MODEL
+  };
+}
 const MAX_FILES = 40;
 const MAX_FILE_CHARS = 350000;
 const MAX_BUILD_MS = 300000;
@@ -32,7 +67,7 @@ const limiter = rateLimit({
 });
 
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "AI File Factory", version: "2.0.0", model: MODEL });
+  res.json({ ok: true, service: "AI File Factory", version: "2.0.0", provider: AI_PROVIDER, model: MODEL });
 });
 
 function extractJson(raw) {
@@ -234,9 +269,6 @@ function targetInstructions(target) {
 app.post("/api/generate", limiter, async (req, res) => {
   let tempRoot;
   try {
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) return res.status(503).json({ error: FRIENDLY_ERROR });
-
     const prompt = typeof req.body.prompt === "string" ? req.body.prompt.trim() : "";
     const target = ["general", "paper", "fabric", "forge", "neoforge"].includes(req.body.target)
       ? req.body.target : "general";
@@ -259,16 +291,12 @@ app.post("/api/generate", limiter, async (req, res) => {
       'Paths must be relative. Do not claim a build succeeded; the build engine verifies it. If unsafe, return {"project_name":"rejected","summary":"brief refusal","files":[]}.'
     ].join("\\n");
 
-    const upstream = await fetch(OPENROUTER_URL, {
+    const aiRequest = getAIRequest();
+    const upstream = await fetch(aiRequest.url, {
       method: "POST",
-      headers: {
-        "Authorization": "Bearer " + apiKey,
-        "Content-Type": "application/json",
-        "HTTP-Referer": process.env.APP_URL || "https://ai-file-factory.onrender.com",
-        "X-Title": "AI File Factory"
-      },
+      headers: aiRequest.headers,
       body: JSON.stringify({
-        model: MODEL,
+        model: aiRequest.model,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: "Project request:\\n" + prompt }
