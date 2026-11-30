@@ -253,7 +253,7 @@ app.post("/api/generate", limiter, async (req, res) => {
       "Include required source files, build files, plugin/mod metadata, and a README.",
       "Never create AI-FILE-FACTORY-INFO.txt. Never include API keys, secrets, credentials, malware, credential theft, ransomware, destructive code, or instructions for real-world harm.",
       'Paths must be relative. Do not claim a build succeeded; the build engine verifies it. If unsafe, return {"project_name":"rejected","summary":"brief refusal","files":[]}.'
-    ].join("\\n");
+    ].join("\n");
 
     const upstream = await fetch(OPENROUTER_URL, {
       method: "POST",
@@ -267,7 +267,7 @@ app.post("/api/generate", limiter, async (req, res) => {
         model: MODEL,
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: "Project request:\\n" + prompt }
+          { role: "user", content: "Project request:\n" + prompt }
         ],
         temperature: 0.2,
         max_tokens: 16000
