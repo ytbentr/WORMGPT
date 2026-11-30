@@ -183,7 +183,7 @@ async function runProjectBuild(projectDir, tempRoot, target) {
     if (!fs.existsSync(root)) continue;
     for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
       if (!entry.isFile() || !entry.name.endsWith(".jar")) continue;
-      if (/(sources|javadoc|original|dev)\\.jar$/i.test(entry.name)) continue;
+      if (/(sources|javadoc|original|dev)\.jar$/i.test(entry.name)) continue;
       const full = path.join(root, entry.name);
       if (fs.statSync(full).size > 0) artifacts.push({ full, name: entry.name });
     }
