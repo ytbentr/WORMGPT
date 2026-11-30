@@ -1,27 +1,48 @@
 # AI File Factory 2.0.0
 
-OpenRouter + NVIDIA Nemotron powered project generator.
+OpenRouter + NVIDIA Nemotron powered project generator with Minecraft build support.
 
 ## Features
-- Generates multi-file source projects and ZIP downloads.
-- Omits the old AI-FILE-FACTORY-INFO.txt marker file.
-- Supports Gradle and Maven project detection and build attempts.
-- Build commands run under a separate unprivileged OS account with a clean environment; the OpenRouter key is not passed to build processes.
-- Friendly request error: "Dosya oluşturulurken bir hata oluştu. Geçerli bir istek olduğunu kontrol et."
+- Generates multi-file source projects and a source ZIP.
+- Builds Gradle and Maven Java projects.
+- Minecraft targets: Paper/Purpur plugins, Fabric mods, Forge mods and NeoForge mods.
+- For successful Minecraft builds, validates the loader descriptor inside the JAR.
+- Deliverables bundle contains `source-code.zip` and compiled JAR files under `artifacts/`.
+- Does not create the old `AI-FILE-FACTORY-INFO.txt` file.
+- Uses the friendly error: "Dosya oluşturulurken bir hata oluştu. Geçerli bir istek olduğunu kontrol et."
 
 ## Model
 Default: `nvidia/nemotron-3.5-super-vl`
 
+## Local development
+Requires Node.js 20+. The Minecraft build engine additionally requires Java 21, Gradle and Maven.
+Set `OPENROUTER_API_KEY`, then run:
+
+```bash
+npm install
+npm start
+```
+
 ## Render deployment
-This project uses the Docker runtime because Java, Gradle and Maven are required.
-Set:
-- `OPENROUTER_API_KEY` (secret)
-- `OPENROUTER_MODEL` (optional; default is above)
+Use the Docker runtime. The Dockerfile installs Node.js 22, Java 21, Gradle 8.10.2 and Maven.
+Set the secret environment variable:
+- `OPENROUTER_API_KEY`
 
-Build and Start commands are handled by Dockerfile. Health endpoint: `/health`.
+Optional:
+- `OPENROUTER_MODEL` (defaults to the NVIDIA Nemotron model)
+- `APP_URL`
 
-## Important limitations
-- Gradle/Maven builds can fail if the generated project has incorrect code, unavailable dependencies, or incompatible Minecraft/API versions.
-- This image includes Java, Gradle and Maven. Android SDK and Windows cross-compilation are not included yet, so APK and EXE compilation are not supported in this release.
-- OpenRouter usage and Render compute are not unlimited.
-- Build scripts are untrusted project code. They run as a separate unprivileged user without the OpenRouter key, but this is not a complete network-isolated sandbox. Do not use this service for confidential source code.
+Health endpoint: `/health`.
+
+## Minecraft target selector
+- Paper/Purpur Plugin: Gradle or Maven; output JAR must contain `plugin.yml` or `paper-plugin.yml`.
+- Fabric Mod: Gradle + Fabric Loom; JAR must contain `fabric.mod.json`.
+- Forge Mod: Gradle + ForgeGradle; JAR must contain `META-INF/mods.toml`.
+- NeoForge Mod: Gradle + NeoGradle; JAR must contain `META-INF/neoforge.mods.toml` or `META-INF/mods.toml`.
+
+Select the Minecraft loader in the web panel and enter the Minecraft version. The build uses a complete Gradle wrapper if the generated project includes one; otherwise it uses the installed Gradle version. Maven projects use `mvn package`.
+
+## Build isolation and limits
+Generated build scripts are untrusted code. Builds run as a separate unprivileged OS user, with a clean environment that excludes the OpenRouter API key, plus CPU, memory, process, file-size and wall-clock limits. Dependency downloads require network access, so this is defense-in-depth rather than a fully network-isolated sandbox. Do not use this service to build untrusted projects containing sensitive data.
+
+OpenRouter quotas and Render compute limits still apply; usage is not unlimited. APK and Windows EXE compilation are not included in 2.0.0.
