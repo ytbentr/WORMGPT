@@ -1,7 +1,53 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><title>AI File Factory 2.0.0</title><link rel="stylesheet" href="/style.css"></head>
-<body><main class="shell">
-<header class="top"><div class="logo">AF</div><div><div class="brand">AI FILE FACTORY</div><div class="sub">Yapay zekâ destekli proje üretimi</div></div><span class="version">v2.0.0</span></header>
-<section class="hero"><div class="eyebrow">OPENROUTER · NVIDIA NEMOTRON</div><h1>Fikrini yaz.<br><span>Projen hazır olsun.</span></h1><p>Proje kaynak dosyalarını oluştur. Gradle veya Maven projesiyse derlemeyi dene ve çıktıyı ZIP olarak indir.</p></section>
-<section class="panel"><label for="prompt">Nasıl bir proje oluşturcaksın?</label><textarea id="prompt" maxlength="6000" placeholder="Örnek: Paper 1.21.4 için oyuncu girişinde hoş geldin mesajı gösteren bir Minecraft plugin'i oluştur. Gradle kullan."></textarea><div class="under"><span id="count">0 / 6000</span><span>Gradle · Maven · ZIP</span></div><button id="generate">✦ Projeyi oluştur</button><div id="status" role="status" aria-live="polite"></div></section>
-<section class="info"><div><b>01</b><span>İsteğini yaz</span></div><div><b>02</b><span>AI kaynakları oluştursun</span></div><div><b>03</b><span>Derle ve ZIP indir</span></div></section><footer>AI File Factory 2.0.0 · OpenRouter API · Render</footer></main><script src="/app.js"></script></body></html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>AI File Factory 2.0.0</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="logo">AF</div>
+    <div><div class="brand">AI FILE FACTORY</div><div class="sub">Yapay zekâ destekli proje üretimi ve derleme</div></div>
+    <span class="version">v2.0.0</span>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">OPENROUTER · NVIDIA NEMOTRON</div>
+    <h1>Fikrini yaz.<br><span>Projen hazır olsun.</span></h1>
+    <p>Kaynak kodunu oluştur, Gradle veya Maven ile derle. Minecraft projelerinde JAR ve kaynak ZIP dosyalarını tek pakette al.</p>
+  </section>
+
+  <section class="panel">
+    <label for="target">Proje türü</label>
+    <select id="target">
+      <option value="general">Genel yazılım projesi</option>
+      <option value="paper">Minecraft Paper / Purpur Plugin</option>
+      <option value="fabric">Minecraft Fabric Mod</option>
+      <option value="forge">Minecraft Forge Mod</option>
+      <option value="neoforge">Minecraft NeoForge Mod</option>
+    </select>
+
+    <label for="mcVersion" class="secondary-label">Minecraft sürümü (Minecraft projelerinde)</label>
+    <input id="mcVersion" type="text" maxlength="24" placeholder="Örn: 1.21.11">
+
+    <label for="prompt" class="prompt-label">Nasıl bir proje oluşturalım?</label>
+    <textarea id="prompt" maxlength="6000" placeholder="Örnek: Paper 1.21.11 için oyuncu girişinde hoş geldin mesajı gösteren bir plugin oluştur."></textarea>
+    <div class="under"><span id="count">0 / 6000</span><span>Gradle · Maven · JAR · ZIP</span></div>
+    <button id="generate">✦ Projeyi oluştur ve derle</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="info">
+    <div><b>01</b><span>Proje türünü seç</span></div>
+    <div><b>02</b><span>AI kaynak kodunu oluştursun</span></div>
+    <div><b>03</b><span>JAR + kaynak ZIP indir</span></div>
+  </section>
+  <footer>AI File Factory 2.0.0 · OpenRouter API · Render Docker</footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
