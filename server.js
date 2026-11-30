@@ -49,6 +49,7 @@ function validPath(filePath) {
   const parts = filePath.split("/");
   if (!parts.every(part => part && part !== "." && part !== "..")) return false;
   if (parts.some(part => part.startsWith(".env"))) return false;
+  if (parts[parts.length - 1].toLowerCase() === "ai-file-factory-info.txt") return false;
   if (["node_modules", ".git", ".gradle", "build", "target"].some(name => parts[0] === name)) return false;
   return true;
 }
